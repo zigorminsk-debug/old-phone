@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>old-phone-hub</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header>
+    <div class="title">
+      <span class="dot" id="status-dot"></span>
+      <h1>old-phone-hub</h1>
+    </div>
+    <span class="host" id="host">—</span>
+  </header>
+
+  <main>
+    <section class="cards">
+      <div class="card battery">
+        <div class="gauge">
+          <svg viewBox="0 0 120 120">
+            <circle class="track" cx="60" cy="60" r="52"></circle>
+            <circle class="fill" id="batt-arc" cx="60" cy="60" r="52"></circle>
+          </svg>
+          <div class="gauge-label"><span id="batt-pct">—</span><small>%</small></div>
+        </div>
+        <div class="card-meta">
+          <div id="batt-status">—</div>
+          <div id="batt-temp">—</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Нагрузка CPU</div>
+        <div class="bars" id="load-bars">
+          <div class="bar"><span id="load1">—</span><i style="--v:0%"></i></div>
+          <div class="bar"><span id="load5">—</span><i style="--v:0%"></i></div>
+          <div class="bar"><span id="load15">—</span><i style="--v:0%"></i></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Память</div>
+        <div class="metric"><b id="mem-pct">—</b><span id="mem-detail">—</span></div>
+        <div class="progress"><i id="mem-bar" style="--v:0%"></i></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Память телефона</div>
+        <div class="metric"><b id="stor-pct">—</b><span id="stor-detail">—</span></div>
+        <div class="progress"><i id="stor-bar" style="--v:0%"></i></div>
+      </div>
+
+      <div class="card wide">
+        <div class="card-title">Аптайм</div>
+        <div class="metric big" id="uptime">—</div>
+      </div>
+    </section>
+
+    <section class="actions">
+      <h2>Управление</h2>
+      <div class="btn-row">
+        <button data-action="torch" data-state="on">🔦 Фонарь вкл</button>
+        <button data-action="torch" data-state="off">🔦 Фонарь выкл</button>
+        <button data-action="vibrate" data-ms="500">📳 Вибрация</button>
+      </div>
+      <div class="btn-row">
+        <input id="tts-text" type="text" placeholder="Текст для озвучки…" />
+        <button data-action="tts">🔊 Проговорить</button>
+      </div>
+      <div class="btn-row">
+        <input id="notif-title" type="text" placeholder="Заголовок" value="old-phone-hub" />
+        <input id="notif-text" type="text" placeholder="Текст уведомления" value="Привет из хаба!" />
+        <button data-action="notify">🔔 Уведомление</button>
+      </div>
+      <div id="action-log" class="log"></div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
