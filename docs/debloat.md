@@ -22,24 +22,61 @@
 https://developer.android.com/tools/releases/platform-tools (кнопка
 «Download for Windows / Mac»).
 
-### Windows
+### Windows (подробно)
 
-1. Распакуйте zip, например, в `C:\platform-tools`.
-2. Установите **USB-драйвер**: Windows часто не видит телефон. Для Xiaomi
-   поставьте «Xiaomi USB Driver» (или Mi PC Suite); универсальный вариант —
-   «Google USB Driver» с той же страницы.
-3. На телефоне включите «Отладку по USB», подключите кабель, выберите режим
-   «Передача файлов (MTP)» и подтвердите всплывающее разрешение отладки.
-4. Откройте «Командную строку»/PowerShell в папке `C:\platform-tools` и
-   проверьте: `adb devices` (статус должен стать `device`, а не `unauthorized`).
-5. **Важно:** скрипт `debloat.sh` — bash-скрипт. На Windows запускайте его
-   через **Git Bash** (ставится вместе с Git for Windows, git-scm.com) или WSL.
-   Пример в Git Bash:
-   ```bash
-   cd /c/Путь/к/old-phone
-   ADB=/c/platform-tools/adb bash adb/debloat.sh --all --apply
-   ```
-   (или добавьте `C:\platform-tools` в PATH — тогда достаточно `bash adb/debloat.sh`).
+**Шаг 1 — скачать Platform Tools**
+- Откройте https://developer.android.com/tools/releases/platform-tools
+- В блоке «Downloads» нажмите **platform-tools-latest-windows.zip**.
+- Распакуйте в `C:\platform-tools` (чтобы получилось `C:\platform-tools\adb.exe`).
+
+**Шаг 2 — драйвер USB (иначе телефон не увидится)**
+- Вариант А (Xiaomi): скачайте «Xiaomi USB Driver» или установите Mi PC Suite
+  (https://pcsuite.mi.com/).
+- Вариант Б (универсальный): «Google USB Driver» с той же страницы
+  (https://developer.android.com/tools/releases/usb-driver) — распакуйте,
+  например, в `C:\usb_driver`.
+- Установка через Диспетчер устройств, если телефон виден с жёлтым «!»:
+  1. Правой кнопкой по «Пуск» → **Диспетчер устройств**.
+  2. Найдите телефон в «Другие устройства» (название вроде «Android»/«Xiaomi»).
+  3. Правой кнопкой → **Обновить драйвер** → «Найти на этом компьютере» →
+     укажите папку `C:\usb_driver` (или папку драйвера Xiaomi) → «Установить».
+
+**Шаг 3 — включить отладку на телефоне**
+- Настройки → «О телефоне» → 7 раз тапните «Версия MIUI/HyperOS» (или
+  «Номер сборки»), пока не появится «Вы — разработчик».
+- Настройки → «Расширенные настройки» → **Параметры разработчика** →
+  включите **«Отладка по USB»**.
+
+**Шаг 4 — подключить и разрешить**
+- Вставьте кабель. В уведомлении на телефоне выберите **«Передача файлов (MTP)»**.
+- Появится диалог «Разрешить отладку по USB?» → нажмите **ОК** (поставьте
+  галочку «всегда для этого компьютера»).
+
+**Шаг 5 — проверить adb**
+- Откройте PowerShell, перейдите в папку и проверьте:
+  ```powershell
+  cd C:\platform-tools
+  .\adb devices
+  ```
+  Должно появиться что-то вроде `abcdef1234567890  device`. Если `unauthorized`
+  — посмотрите на телефон и подтвердите. Если пусто — проблема с драйвером
+  (вернитесь к шагу 2).
+
+**Шаг 6 — запустить деблоат**
+- Скрипт `debloat.sh` — bash-скрипт, поэтому на Windows используйте **Git Bash**
+  (ставится вместе с Git for Windows, https://git-scm.com). Кликните правой
+  кнопкой по папке `old-phone` → **Git Bash Here**.
+  ```bash
+  ADB=/c/platform-tools/adb bash adb/debloat.sh --all --apply
+  ```
+- Удобнее один раз добавить `C:\platform-tools` в **PATH** (Система →
+  Переменные среды → PATH → Изменить → Добавить), перезапустить терминал —
+  тогда достаточно:
+  ```bash
+  bash adb/debloat.sh --all --apply
+  ```
+- Перед `--apply` можно прогнать `bash adb/debloat.sh --all` — просто покажет,
+  что удалится, без изменений.
 
 ### macOS
 
