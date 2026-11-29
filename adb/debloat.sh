@@ -42,7 +42,10 @@ done
 # --- проверка окружения (только если не --list) ---
 if [ "$LIST_ONLY" -eq 0 ]; then
   if ! command -v "$ADB" >/dev/null 2>&1; then
-    echo "Ошибка: '$ADB' не найден. Поставьте Android Platform Tools (adb)." >&2
+    echo "Ошибка: '$ADB' не найден." >&2
+    echo "Установите Android Platform Tools (https://developer.android.com/tools/releases/platform-tools)" >&2
+    echo "и либо добавьте папку в PATH, либо укажите путь к adb явно:" >&2
+    echo "    ADB=/c/platform-tools/adb bash adb/debloat.sh --all --apply" >&2
     exit 1
   fi
   if ! "$ADB" get-state >/dev/null 2>&1; then
