@@ -10,6 +10,7 @@
 #   bash adb/debloat.sh --apply         # реально удаляет (по бренду из телефона)
 #   bash adb/debloat.sh --brand samsung --apply
 #   bash adb/debloat.sh --brand xiaomi --aggressive --apply
+#   bash adb/debloat.sh --all --apply   # удалить ВЕСЬ мусор (все бренды, включая caution)
 #   bash adb/debloat.sh --list          # только вывести список пакетов
 #
 # Опасные (caution) пакеты по умолчанию ПРОПУСКАЮТСЯ; нужен --aggressive.
