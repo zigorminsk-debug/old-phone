@@ -30,6 +30,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --apply)      DRY_RUN=0 ;;
     --aggressive) AGGRESSIVE=1 ;;
+    --all)        BRAND="all"; AGGRESSIVE=1 ;;
     --list)       LIST_ONLY=1 ;;
     --brand)      BRAND="$2"; shift ;;
     -h|--help)    usage; exit 0 ;;
