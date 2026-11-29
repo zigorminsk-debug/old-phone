@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Make scripts executable
+        run: chmod +x server/hub.py termux/*.sh
+
+      - name: Syntax check
+        run: python -m py_compile server/hub.py
+
+      - name: Start hub
+        run: |
+          python3 server/hub.py > hub.log 2>&1 &
+          echo "SRV_PID=$!" >> "$GITHUB_ENV"
+          # ждём, пока порт не начнёт отвечать
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8080/api/status >/dev/null 2>&1; then
+              echo "hub is up after ${i}s"; break
+            fi
+            sleep 1
+          done
+
+      - name: Test /api/status
+        run: |
+          curl -fsS http://127.0.0.1:8080/api/status | tee /tmp/status.json
+          test "$(python3 -c 'import json,sys; print(type(json.load(open("/tmp/status.json")).get("hostname")))')" = "<class 'str'>"
+
+      - name: Test dashboard page
+        run: |
+          curl -fsS http://127.0.0.1:8080/ | grep -q "old-phone-hub"
+
+      - name: Test /api/action
+        run: |
+          curl -fsS -X POST http://127.0.0.1:8080/api/action \
+            -H 'Content-Type: application/json' \
+            -d '{"action":"torch","args":{"state":"on"}}' | grep -q '"ok": true'
+
+      - name: Test SSE stream
+        run: |
+          python3 - <<'PY'
+          import http.client, time, sys
+          c = http.client.HTTPConnection("127.0.0.1", 8080, timeout=8)
+          c.request("GET", "/api/events")
+          r = c.getresponse()
+          start = time.time()
+          got = False
+          while time.time() - start < 7:
+              line = r.fp.readline()
+              if not line:
+                  break
+              if b"data:" in line:
+                  print("SSE event received:", line.decode().strip()[:80])
+                  got = True
+                  break
+          c.close()
+          sys.exit(0 if got else 1)
+          PY
+
+      - name: Stop hub
+        if: always()
+        run: |
+          kill "$SRV_PID" 2>/dev/null || true
+          echo "--- hub.log ---"; cat hub.log || true
