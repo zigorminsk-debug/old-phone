@@ -18,10 +18,57 @@
 
 ## 2. Установить ADB на компьютер
 
-- Windows/Mac/Linux: [Android Platform Tools](https://developer.android.com/tools/releases/platform-tools)
-- Linux: `sudo apt install android-tools-adb`
-- Проверка: `adb devices` — должен показать ваш телефон со статусом `device`
-  (и запросить разрешение на экране телефона).
+Скачайте **SDK Platform Tools** с официального источника:
+https://developer.android.com/tools/releases/platform-tools (кнопка
+«Download for Windows / Mac»).
+
+### Windows
+
+1. Распакуйте zip, например, в `C:\platform-tools`.
+2. Установите **USB-драйвер**: Windows часто не видит телефон. Для Xiaomi
+   поставьте «Xiaomi USB Driver» (или Mi PC Suite); универсальный вариант —
+   «Google USB Driver» с той же страницы.
+3. На телефоне включите «Отладку по USB», подключите кабель, выберите режим
+   «Передача файлов (MTP)» и подтвердите всплывающее разрешение отладки.
+4. Откройте «Командную строку»/PowerShell в папке `C:\platform-tools` и
+   проверьте: `adb devices` (статус должен стать `device`, а не `unauthorized`).
+5. **Важно:** скрипт `debloat.sh` — bash-скрипт. На Windows запускайте его
+   через **Git Bash** (ставится вместе с Git for Windows, git-scm.com) или WSL.
+   Пример в Git Bash:
+   ```bash
+   cd /c/Путь/к/old-phone
+   ADB=/c/platform-tools/adb bash adb/debloat.sh --all --apply
+   ```
+   (или добавьте `C:\platform-tools` в PATH — тогда достаточно `bash adb/debloat.sh`).
+
+### macOS
+
+1. Распакуйте zip, например, в `~/platform-tools`.
+2. В Terminal:
+   ```bash
+   chmod +x ~/platform-tools/adb
+   xattr -d com.apple.quarantine ~/platform-tools/adb   # если macOS блокирует запуск
+   echo 'export PATH=$PATH:~/platform-tools' >> ~/.zshrc  # добавить в PATH (zsh)
+   ```
+   (для bash вместо `~/.zshrc` используйте `~/.bash_profile`), затем перезапустите
+   терминал.
+3. Подключите телефон, разрешите отладку, проверьте `adb devices`.
+4. Из папки репозитория:
+   ```bash
+   bash adb/debloat.sh --all --apply
+   ```
+   Если `adb` не в PATH, укажите путь: `ADB=~/platform-tools/adb bash adb/debloat.sh --all --apply`.
+
+### Linux
+
+```bash
+sudo apt install android-tools-adb
+adb devices   # статус должен стать 'device'
+```
+
+> Драйверы для Mac обычно не нужны. На всех ОС, если `adb devices` показывает
+> `unauthorized` — разблокируйте телефон и нажмите «Разрешить» в диалоге
+> отладки (поставьте галочку «всегда»).
 
 ## 3. Запустить деблоат
 
