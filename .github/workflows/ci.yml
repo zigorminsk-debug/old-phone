@@ -18,7 +18,14 @@ jobs:
           python-version: "3.11"
 
       - name: Make scripts executable
-        run: chmod +x server/hub.py termux/*.sh
+        run: chmod +x server/hub.py termux/*.sh adb/*.sh
+
+      - name: Lint shell scripts
+        run: |
+          for f in termux/*.sh adb/*.sh; do
+            bash -n "$f" || { echo "syntax error: $f"; exit 1; }
+          done
+          echo "shell scripts OK"
 
       - name: Syntax check
         run: python -m py_compile server/hub.py
